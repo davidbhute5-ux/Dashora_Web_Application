@@ -13,7 +13,7 @@ function BrandMark() {
 
 export { BrandMark };
 
-export default function Header({ itemCount, onCartClick, search, onSearch }) {
+export default function Header({ itemCount, onCartClick, search, onSearch, user }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -45,7 +45,14 @@ export default function Header({ itemCount, onCartClick, search, onSearch }) {
         <div className="header-actions">
           <div className="delivery-speed"><Clock3 size={17} /><span><b>10 min</b><small>delivery</small></span></div>
           <button className="icon-button mobile-search-button" type="button" aria-label={searchOpen ? 'Close search' : 'Open search'} onClick={() => setSearchOpen((open) => !open)}><Search size={21} /></button>
-          <span className="profile-button" aria-hidden="true"><UserRound size={19} /></span>
+          <Link
+            className="profile-button"
+            to={user ? '/profile' : '/signin'}
+            aria-label={user ? `Open ${user.name}'s profile` : 'Sign in or create an account'}
+            title={user ? 'Your profile' : 'Sign in'}
+          >
+            {user ? user.name.charAt(0).toUpperCase() : <UserRound size={19} />}
+          </Link>
           <button className="cart-button" type="button" onClick={onCartClick} aria-label={`Open cart, ${itemCount} items`}>
             <ShoppingBag size={19} /><span className="cart-button-label">Cart</span>
             {itemCount > 0 && <span className="cart-count">{itemCount > 99 ? '99+' : itemCount}</span>}

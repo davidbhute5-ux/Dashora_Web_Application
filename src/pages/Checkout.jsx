@@ -1,13 +1,20 @@
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock3, ShieldCheck } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 import { formatCurrency } from '../utils/formatCurrency.js';
 
 export default function Checkout() {
   const { items, subtotal, deliveryFee, total, clearCart } = useCart();
+  const { user } = useAuth();
+  const location = useLocation();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ name: '', phone: '', address: '' });
+  const [form, setForm] = useState(() => ({
+    name: user?.name || '',
+    phone: user?.phone || '',
+    address: user?.address || '',
+  }));
   const [error, setError] = useState('');
 
   function updateField(event) {
@@ -50,7 +57,7 @@ export default function Checkout() {
   return (
     <main className="checkout-page page-width">
       <Link to="/" className="back-link"><ArrowLeft size={16} /> Back to the good stuff</Link>
-      <div className="checkout-title"><span className="eyebrow section-eyebrow">JUST ONE LAST LITTLE THING</span><h1>Make it <em>yours.</em></h1><p>Where should we bring all this goodness?</p></div>
+      <div className="checkout-title"><span className="eyebrow section-eyebrow">JUST ONE LAST LITTLE THING</span><h1>Make it <em>yours.</em></h1><p>Where should we bring all this goodness?</p>{!user && <Link className="checkout-auth-link" to="/signin" state={{ from: location }}>Sign in to prefill your details <ArrowRight size={14} /></Link>}</div>
       <div className="checkout-layout">
         <form className="checkout-form" onSubmit={placeOrder} noValidate>
           <div className="form-section-title"><span>01</span><div><h2>Your details</h2><p>Only used for this demo order.</p></div></div>
