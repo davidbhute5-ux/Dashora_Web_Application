@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "api": "node server/api.js",
+    "test": "node --test",
     "build": "vite build",
     "preview": "vite preview"
   },

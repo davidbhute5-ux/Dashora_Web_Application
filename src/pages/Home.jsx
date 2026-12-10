@@ -5,12 +5,14 @@ import Hero from '../components/Hero.jsx';
 import CategorySection from '../components/CategorySection.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import PromoBanner from '../components/PromoBanner.jsx';
-import { categories, products } from '../data/catalog.js';
+import { categories } from '../data/catalog.js';
 import { useCart } from '../context/CartContext.jsx';
+import { useProducts } from '../context/ProductContext.jsx';
 
 export default function Home({ search, onSearch }) {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const { items, addItem, increment, decrement } = useCart();
+  const { products, loading, error } = useProducts();
   const quantities = Object.fromEntries(items.map((item) => [item.id, item.quantity]));
   const visibleProducts = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
@@ -20,7 +22,7 @@ export default function Home({ search, onSearch }) {
       const matchesSearch = !query || product.name.toLocaleLowerCase().includes(query) || categoryName.toLocaleLowerCase().includes(query) || product.detail.toLocaleLowerCase().includes(query);
       return matchesCategory && matchesSearch;
     });
-  }, [search, selectedCategory]);
+  }, [products, search, selectedCategory]);
 
   function chooseCategory(category) {
     setSelectedCategory(category);
@@ -42,7 +44,11 @@ export default function Home({ search, onSearch }) {
           <div><span className="eyebrow section-eyebrow">{search ? 'A GOOD MATCH, WE HOPE' : 'THE NEIGHBOURHOOD FAVOURITES'}</span><h2>{search ? 'Search results' : 'Popular near you'}<span className="product-count">{visibleProducts.length.toString().padStart(2, '0')}</span></h2></div>
           <p>Everyday essentials, picked with care<br />and at your door in a dash.</p>
         </div>
-        {visibleProducts.length > 0 ? (
+        {loading ? (
+          <p className="api-state" role="status">Loading the latest catalogue…</p>
+        ) : error ? (
+          <p className="api-state form-error" role="alert">Could not load products: {error}. Start the Dashora API and refresh.</p>
+        ) : visibleProducts.length > 0 ? (
           <motion.div className="product-grid" layout>
             {visibleProducts.map((product) => (
               <ProductCard

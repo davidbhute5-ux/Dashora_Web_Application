@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useReducer } from 'react';
-import { products } from '../data/catalog.js';
+import { useProducts } from './ProductContext.jsx';
 
 const CartContext = createContext(null);
 const storageKey = 'dashora-cart-v1';
@@ -9,7 +9,7 @@ function readCart() {
     const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
     return Object.fromEntries(
       Object.entries(saved).filter(([id, quantity]) =>
-        products.some((product) => product.id === id) &&
+        typeof id === 'string' &&
         Number.isInteger(quantity) &&
         quantity > 0,
       ),
@@ -49,6 +49,7 @@ function reducer(cart, action) {
 
 export function CartProvider({ children }) {
   const [cart, dispatch] = useReducer(reducer, undefined, readCart);
+  const { products } = useProducts();
 
   useEffect(() => {
     try {
@@ -75,13 +76,19 @@ export function CartProvider({ children }) {
       subtotal,
       deliveryFee,
       total: subtotal + deliveryFee,
-      addItem: (id) => dispatch({ type: 'add', id }),
-      increment: (id) => dispatch({ type: 'increment', id }),
+      addItem: (id) => {
+        const product = products.find((item) => item.id === id);
+        if (product && product.stock > (cart[id] || 0)) dispatch({ type: 'add', id });
+      },
+      increment: (id) => {
+        const product = products.find((item) => item.id === id);
+        if (product && product.stock > (cart[id] || 0)) dispatch({ type: 'increment', id });
+      },
       decrement: (id) => dispatch({ type: 'decrement', id }),
       removeItem: (id) => dispatch({ type: 'remove', id }),
       clearCart: () => dispatch({ type: 'clear' }),
     };
-  }, [cart]);
+  }, [cart, products]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

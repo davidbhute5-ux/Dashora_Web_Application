@@ -37,16 +37,25 @@ vite.config.js
 
 ## Run locally
 
-Install Node.js 20.19+ or 22.12+, then run:
+Install Node.js 20.19+ or 22.12+, then run the API and frontend in separate terminals from the `Dashora` directory:
 
 ```bash
 npm install
+npm run api
+```
+
+In another terminal:
+
+```bash
 npm run dev
 ```
 
-Vite prints the local URL (typically `http://localhost:5173`). Create a production build with:
+The API listens on `http://127.0.0.1:3001`; Vite proxies `/api` requests to it and prints the storefront URL (typically `http://localhost:5173`). API data is persisted in the ignored `server/data/store.json` file. The local admin dashboard is at `/admin`; its development key is `dashora-local-admin`. Set `DASHORA_ADMIN_KEY` before starting the API to override it.
+
+Run the API tests and create a production build with:
 
 ```bash
+npm test
 npm run build
 ```
 
@@ -59,22 +68,23 @@ npm run build
 - Quantity controls, item removal, subtotal, delivery fee, and total
 - Cart saved in localStorage
 - Demo registration, sign-in, protected profile, and editable customer details
-- Validated demo checkout and order confirmation with a generated ID
+- Product and inventory REST API with persisted catalogue data
+- Admin catalogue, inventory, and order-status management at `/admin`
+- Validated checkout that creates persisted orders and adjusts inventory
+- Protected admin API routes using a local development key
 - Responsive layout and reduced-motion support
 
 ## MVP limitations
 
-The location, delivery estimate, contact details, inventory, and order are illustrative. Accounts are local to this browser and are not protected by a server; password hashes use a per-account salt and PBKDF2, but this demo is not production authentication. There is no backend, password reset, payment processing, live stock, real order placement, or delivery tracking. External product photos require an internet connection.
+The location, delivery estimate, and order fulfilment are illustrative. Customer accounts are local to this browser and are not protected by a server; password hashes use a per-account salt and PBKDF2, but this demo is not production authentication. The admin key and JSON file are for local development only and are not suitable for production deployment. There is no password reset, payment processing, or delivery tracking. External product photos require an internet connection.
 
 ## Future roadmap
 
-The `userauth` branch adds browser-only registration, sign-in, and profiles. Future work can replace the local demo authentication with a backend and secure server sessions, then add an admin and inventory dashboard, order tracking, payment integration, recommendations, and delivery management.
+The `feature/backend-api` branch adds the local product/inventory API and admin order/catalogue dashboard. Future work can replace the local demo authentication and shared admin key with secure server sessions and role-based access, then add payment integration, recommendations, and delivery management.
 
 Suggested workflow:
 
 ```bash
-git switch -c feature/backend-api
-# implement and validate one feature
 git switch main
 git merge feature/backend-api
 ```

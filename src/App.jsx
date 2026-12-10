@@ -8,6 +8,7 @@ import Home from './pages/Home.jsx';
 import Checkout from './pages/Checkout.jsx';
 import OrderConfirmation from './pages/OrderConfirmation.jsx';
 import Profile from './pages/Profile.jsx';
+import AdminDashboard from './pages/AdminDashboard.jsx';
 import { useAuth } from './context/AuthContext.jsx';
 import { useCart } from './context/CartContext.jsx';
 
@@ -44,6 +45,7 @@ export default function App() {
         <Route element={<RequireAuthentication />}>
           <Route path="/profile" element={<Profile />} />
         </Route>
+        <Route path="/admin" element={<AdminDashboard />} />
         <Route path="*" element={<Home search={search} onSearch={setSearch} />} />
       </Routes>
       <Footer />

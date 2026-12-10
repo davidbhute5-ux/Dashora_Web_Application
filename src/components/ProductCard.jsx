@@ -25,10 +25,10 @@ export default function ProductCard({ product, quantity, onAdd, onIncrement, onD
           <div className="product-prices"><strong>{formatCurrency(product.price)}</strong>{product.originalPrice && <del>{formatCurrency(product.originalPrice)}</del>}</div>
           {quantity > 0 ? (
             <div className="quantity-control" aria-label={`${quantity} ${product.name} in cart`}>
-              <button type="button" aria-label={`Remove one ${product.name}`} onClick={onDecrement}>−</button><span>{quantity}</span><button type="button" aria-label={`Add one ${product.name}`} onClick={onIncrement}>+</button>
+              <button type="button" aria-label={`Remove one ${product.name}`} onClick={onDecrement}>−</button><span>{quantity}</span>              <button type="button" aria-label={`Add one ${product.name}`} onClick={onIncrement} disabled={quantity >= product.stock}>+</button>
             </div>
           ) : (
-            <button type="button" className="add-button" onClick={onAdd} aria-label={`Add ${product.name} to cart`}><Plus size={15} /> Add</button>
+            <button type="button" className="add-button" onClick={onAdd} disabled={product.stock === 0} aria-label={product.stock === 0 ? `${product.name} is out of stock` : `Add ${product.name} to cart`}><Plus size={15} /> {product.stock === 0 ? 'Sold out' : 'Add'}</button>
           )}
         </div>
       </div>
